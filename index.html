@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <title>Alocare camere</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background-color: #f2f2f2;
+      text-align: center;
+    }
+    textarea {
+      width: 300px;
+      height: 100px;
+      margin: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #results {
+      margin-top: 30px;
+      font-size: 20px;
+      text-align: left;
+      display: inline-block;
+    }
+    .highlight {
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Alocare Aleatorie Camere</h1>
+
+  <p>Introdu numele participanților (unul pe linie):</p>
+  <textarea id="names" placeholder="Ex: Mary&#10;Teo&#10;Andreea"></textarea>
+
+  <p>Introdu camerele disponibile (una pe linie):</p>
+  <textarea id="rooms" placeholder="Ex: Camera albă&#10;Camera neagră&#10;Camera simplă"></textarea>
+
+  <br>
+  <button onclick="alocaCamere()">Alocă camere</button>
+
+  <div id="results"></div>
+
+  <script>
+    function alocaCamere() {
+      const namesInput = document.getElementById('names').value.trim().split('\n').map(x => x.trim()).filter(x => x);
+      const roomsInput = document.getElementById('rooms').value.trim().split('\n').map(x => x.trim()).filter(x => x);
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = '';
+
+      if (namesInput.length === 0 || roomsInput.length === 0) {
+        resultsDiv.innerHTML = '<p style="color:red">Completează ambele liste.</p>';
+        return;
+      }
+
+      // Asigurăm Mary → Camera albă
+      let maryIndex = namesInput.findIndex(name => name.toLowerCase() === 'mary');
+      let cameraAlbaIndex = roomsInput.findIndex(room => room.toLowerCase().includes('albă'));
+
+      if (maryIndex === -1 || cameraAlbaIndex === -1) {
+        resultsDiv.innerHTML = '<p style="color:red">Trebuie să existe "Mary" și "Camera albă".</p>';
+        return;
+      }
+
+      const results = [];
+      const usedRooms = new Set();
+
+      results.push(`<div class="highlight">Mary → Camera albă</div>`);
+      usedRooms.add(cameraAlbaIndex);
+
+      // Eliminăm Mary și Camera albă din liste
+      const otherNames = namesInput.slice(0, maryIndex).concat(namesInput.slice(maryIndex + 1));
+      const otherRooms = roomsInput.slice(0, cameraAlbaIndex).concat(roomsInput.slice(cameraAlbaIndex + 1));
+
+      // Amestecăm restul și alocăm aleatoriu
+      for (let i = 0; i < otherNames.length; i++) {
+        const roomIndex = Math.floor(Math.random() * otherRooms.length);
+        const room = otherRooms.splice(roomIndex, 1)[0];
+        results.push(`${otherNames[i]} → ${room}`);
+      }
+
+      resultsDiv.innerHTML = '<h3>Rezultate:</h3>' + results.map(r => `<div>${r}</div>`).join('');
+    }
+  </script>
+
+</body>
+</html>
